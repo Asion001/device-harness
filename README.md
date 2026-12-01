@@ -24,3 +24,7 @@ make all      # ERC, DRC, exports, enclosure, firmware tests and build
 | `make export` | Fab files into `output/fab/` |
 | `make mech` | Enclosure STL/STEP into `output/mech/` |
 | `make fw-test` / `make fw` | Firmware unit tests on host / build for targets |
+
+## License
+
+The template itself is [MIT](LICENSE). Devices you build from it can use any license you like; for open hardware, consider [CERN-OHL-S/W/P](https://ohwr.org/cern_ohl_s_v2.txt) for the board and enclosure files.
