@@ -5,7 +5,7 @@ For each schematic symbol that goes into the BOM (skips power symbols, `#` refs,
 `in_bom no`, and DNP parts) this requires:
   - an `LCSC` field with a part number like C25804 (orderable from LCSC, assembled by JLCPCB)
   - a `Datasheet` field with an http(s) link to the manufacturer datasheet
-  - an `MPN` field (manufacturer part number) is recommended and reported if missing
+  - an `MPN` field (manufacturer part number)
 
 Parts JLCPCB can't place (hand-soldered, bought elsewhere) set LCSC to `none`
 and must then have both MPN and Datasheet; they are listed as warnings.
@@ -86,7 +86,7 @@ def main():
         if not p["footprint"]:
             errors.append(f"{where}: no footprint")
         if not p["mpn"]:
-            warnings.append(f"{where}: no MPN field")
+            errors.append(f"{where}: missing MPN (manufacturer part number)")
 
     info = {}
     if a.online:

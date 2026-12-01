@@ -32,7 +32,7 @@ CHECKS = [
                          r"[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")),
     ("STEP author", re.compile(r"FILE_NAME\s*\(.*?\(\s*'([^']+)'\s*\)", re.S)),
     ("firmware credential", re.compile(r"(?i)\b(?:wifi_?pass(?:word)?|ssid_?pass|password|api_?key|secret|token)\b"
-                                       r"\s*(?:=|\[\]\s*=|:)\s*\"[^\"]{4,}\"")),
+                                       r"(?:\s*(?:=|\[\]\s*=|:)\s*|\s+)\"(?!your[-_ ]|CHANGE_ME)[^\"]{4,}\"")),
 ]
 
 
