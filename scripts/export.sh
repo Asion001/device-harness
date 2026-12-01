@@ -13,6 +13,14 @@ kicad_cli sch export bom \
 kicad_cli pcb export gerbers --board-plot-params -o "$FAB/gerbers/" "$PCB"
 kicad_cli pcb export drill --format excellon --excellon-separate-th --generate-map --map-format pdf -o "$FAB/gerbers/" "$PCB"
 kicad_cli pcb export pos --format csv --units mm --side both --exclude-dnp -o "$FAB/$PROJECT-pos.csv" "$PCB"
+
+# JLCPCB assembly files: BOM (Comment, Designator, Footprint, LCSC Part #) and CPL.
+kicad_cli sch export bom \
+  --fields 'Value,Reference,Footprint,LCSC' \
+  --labels 'Comment,Designator,Footprint,LCSC Part #' \
+  --group-by 'LCSC,Value,Footprint' --ref-range-delimiter '' --exclude-dnp \
+  -o "$FAB/$PROJECT-jlc-bom.csv" "$SCH"
+python3 "$ROOT/scripts/jlc_cpl.py" "$FAB/$PROJECT-pos.csv" "$FAB/$PROJECT-jlc-cpl.csv"
 kicad_cli pcb export step --subst-models --force -o "$OUT/$PROJECT.step" "$PCB" || echo "STEP export skipped (no outline or models yet)"
 kicad_cli pcb render --side top --quality basic -w 1600 -h 1200 -o "$OUT/$PROJECT-top.png" "$PCB" || true
 kicad_cli pcb render --side bottom --quality basic -w 1600 -h 1200 -o "$OUT/$PROJECT-bottom.png" "$PCB" || true

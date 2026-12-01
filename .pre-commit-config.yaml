@@ -1,0 +1,43 @@
+# Install once:  pip install pre-commit && pre-commit install
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.24.2
+    hooks:
+      - id: gitleaks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-added-large-files
+        args: ['--maxkb=5000']
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: detect-private-key
+      - id: end-of-file-fixer
+        exclude: '\.(kicad_\w+|step|stp|wrl|stl)$'
+      - id: trailing-whitespace
+        exclude: '\.(kicad_\w+|step|stp|wrl|stl)$'
+  - repo: local
+    hooks:
+      - id: check-leaks
+        name: personal data leak check
+        entry: python3 scripts/check_leaks.py
+        language: system
+        pass_filenames: true
+      - id: check-parts
+        name: every part has LCSC number and datasheet
+        entry: python3 scripts/check_parts.py
+        language: system
+        pass_filenames: false
+        files: '\.kicad_sch$'
+      - id: check-pins
+        name: firmware pins match schematic
+        entry: python3 scripts/check_pins.py
+        language: system
+        pass_filenames: false
+        files: '(\.kicad_sch|board\.h)$'
+      - id: check-mech
+        name: enclosure params match PCB
+        entry: python3 scripts/check_mech.py
+        language: system
+        pass_filenames: false
+        files: '(\.kicad_pcb|params\.py)$'

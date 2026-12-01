@@ -18,3 +18,14 @@ _autosave-*
 .DS_Store
 __pycache__/
 .venv/
+
+# Secrets and local config
+.env
+.env.*
+*.pem
+*.key
+firmware/include/secrets.h
+
+# Datasheets are linked from the schematic, not redistributed
+docs/datasheets/*
+!docs/datasheets/.gitkeep

@@ -1,0 +1,11 @@
+name: Feature request
+description: Suggest a new check, export, MCU target or workflow step
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes: { label: What should the harness do }
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes: { label: Why, description: What device or workflow needs it }

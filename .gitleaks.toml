@@ -1,0 +1,20 @@
+# gitleaks config: default rules plus hardware/firmware-specific ones.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "wifi-credentials-in-firmware"
+description = "Hard-coded Wi-Fi password in firmware"
+regex = '''(?i)(?:wifi|wlan|sta|ap)_?(?:pass|password|psk)\s*(?:=|\[\]\s*=)\s*"([^"]{8,63})"'''
+secretGroup = 1
+path = '''firmware/'''
+
+[[rules]]
+id = "platformio-upload-auth"
+description = "OTA upload password in platformio.ini"
+regex = '''(?i)upload_flags\s*=.*--auth[= ]([^\s]+)'''
+secretGroup = 1
+
+[allowlist]
+description = "Template placeholders"
+regexes = ['''CHANGE_ME''', '''your[-_]?(?:ssid|password|key)''']

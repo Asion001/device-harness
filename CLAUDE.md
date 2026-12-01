@@ -19,14 +19,32 @@ and MCU firmware (PlatformIO). It is a template: one repo per device.
 
 ## Workflow for a new device
 1. Fill `docs/requirements.md` with the user. Ask about anything that changes the design.
-2. Pick parts; record each in `docs/decisions.md` with the reason. Prefer parts in stock at the chosen assembler (add `LCSC`/`MPN` fields to symbols).
-3. Schematic: edit `hardware/board.kicad_sch`. Use net labels for every MCU pin and mirror them in `firmware/include/board.h` as `PIN_<NET>`.
+2. Pick parts from the JLCPCB/LCSC catalogue (see "Parts" below), fetch and read their datasheets, and record each choice in `docs/decisions.md`.
+3. Schematic: fill `LCSC`, `MPN`, `Datasheet` on every symbol. edit `hardware/board.kicad_sch`. Use net labels for every MCU pin and mirror them in `firmware/include/board.h` as `PIN_<NET>`.
 4. Run `make erc` until clean.
 5. Layout: board outline on `Edge.Cuts`, mounting holes as `MountingHole*` footprints. Then set `mechanical/params.py` to match.
 6. Run `make drc` until clean, then `make export` to get Gerbers, BOM, CPL, STEP and renders.
 7. Enclosure: adjust `params.py` (`COMPONENT_H`, `CUTOUTS` for connectors), run `make mech`. With `output/board.step` present it writes `output/mech/assembly.step` and fails on collisions.
 8. Firmware: uncomment the target env in `platformio.ini` and add it to `default_envs`. Put logic in `lib/app` with tests in `test/`. Run `make fw-test fw`.
 9. `make all` must pass before any PR. CI runs the same checks.
+
+## Parts: real datasheets, buyable parts only
+Every board is meant to be ordered from JLCPCB with assembly (PCBA), parts from LCSC.
+- Only use parts that exist and are in stock at JLCPCB/LCSC. Find them on https://jlcpcb.com/parts
+  (or the mirror https://jlcsearch.tscircuit.com). Prefer **basic** parts, then **preferred**; extended
+  parts cost a setup fee per part type, so justify each one in `docs/decisions.md`.
+- Every BOM symbol needs fields: `LCSC` (e.g. `C25804`), `MPN`, `Datasheet` (manufacturer PDF URL),
+  and a footprint that matches the exact package in the datasheet. `make parts` enforces this and
+  checks stock online; CI fails otherwise.
+- Read the actual datasheet before using a part: run `make datasheets` and open the PDF in
+  `docs/datasheets/`. Take pinouts, absolute max ratings, recommended layout, decoupling and
+  reference circuits from it. Never from memory. Cite the page/section in `docs/decisions.md`
+  for anything non-obvious (pin strapping, power sequencing, layout constraints).
+- Parts JLCPCB can't place (big connectors, modules you hand-solder) set `LCSC` = `none` and still
+  need `MPN` + `Datasheet`.
+- Fab outputs for JLCPCB are in `output/fab/`: `*-gerbers.zip`, `*-jlc-bom.csv`, `*-jlc-cpl.csv`.
+  If the JLCPCB placement preview shows a rotated part, add a row to `hardware/jlc_rotations.csv`.
+- Default design rules in `board.kicad_dru` fit JLCPCB's standard 2-layer process.
 
 ## Editing KiCad files as text
 - `.kicad_sch` / `.kicad_pcb` are S-expressions. Every symbol, footprint and wire needs a fresh unique `uuid`.
@@ -41,6 +59,8 @@ and MCU firmware (PlatformIO). It is a template: one repo per device.
 - `pip install platformio`.
 
 ## Rules
+- This repo is public. Before every commit run `python3 scripts/check_leaks.py` (and gitleaks if available). Never commit local paths, personal emails, credentials, or images with EXIF. Firmware secrets go in `firmware/include/secrets.h` (git-ignored), copied from `secrets.example.h`.
+- Commit as the user's GitHub noreply address.
 - Never commit `output/`, `.pio/`, KiCad backups or `*.kicad_prl`.
 - Don't loosen `board.kicad_dru` rules or silence ERC/DRC violations to get green. Fix the design, or log why in `docs/decisions.md` and ask the user.
 - Releases: tag `vX.Y` on main; CI attaches Gerbers, BOM, CPL, STEP, STL and firmware binaries.

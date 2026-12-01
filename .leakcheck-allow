@@ -1,0 +1,2 @@
+# One regex per line, matched against "path:line" or the matched text.
+# Keep this short and explain each entry.
