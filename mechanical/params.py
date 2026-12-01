@@ -8,7 +8,7 @@ Update both together; scripts/check_mech.py compares them.
 BOARD_W = 50.0
 BOARD_L = 70.0
 BOARD_T = 1.6
-CORNER_R = 2.0
+CORNER_R = 0.0  # PCB corner radius; 0 for a square board (the starter outline is square)
 MOUNT_HOLES = [(3.5, 3.5), (46.5, 3.5), (3.5, 66.5), (46.5, 66.5)]  # from board lower-left
 MOUNT_HOLE_D = 3.2  # M3 clearance on the PCB
 
