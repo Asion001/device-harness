@@ -1,0 +1,16 @@
+(version 1)
+# Custom design rules. Baseline below is a conservative 2-layer JLCPCB/PCBWay-class process.
+# Tighten or loosen once the fab is chosen; record the change in docs/decisions.md.
+
+(rule "min track width"
+	(constraint track_width (min 0.15mm)))
+
+(rule "min clearance"
+	(constraint clearance (min 0.15mm)))
+
+(rule "min via"
+	(constraint via_diameter (min 0.45mm))
+	(constraint hole_size (min 0.2mm)))
+
+(rule "copper to board edge"
+	(constraint edge_clearance (min 0.3mm)))

@@ -1,0 +1,20 @@
+# Generated outputs (CI rebuilds these)
+output/*
+!output/.gitkeep
+
+# KiCad backups, caches, locks, local state
+*-backups/
+*.kicad_prl
+*.lck
+~*.lck
+fp-info-cache
+*.bak
+*-bak
+_autosave-*
+\#auto_saved_files#
+*.kicad_sch-bak
+*.kicad_pcb-bak
+
+.DS_Store
+__pycache__/
+.venv/
