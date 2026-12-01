@@ -41,6 +41,8 @@ and MCU firmware (PlatformIO). It is a template: one repo per device.
 - `pip install platformio`.
 
 ## Rules
+- This repo is public. Before every commit run `python3 scripts/check_leaks.py` (and gitleaks if available). Never commit local paths, personal emails, credentials, or images with EXIF. Firmware secrets go in `firmware/include/secrets.h` (git-ignored), copied from `secrets.example.h`.
+- Commit as the user's GitHub noreply address.
 - Never commit `output/`, `.pio/`, KiCad backups or `*.kicad_prl`.
 - Don't loosen `board.kicad_dru` rules or silence ERC/DRC violations to get green. Fix the design, or log why in `docs/decisions.md` and ask the user.
 - Releases: tag `vX.Y` on main; CI attaches Gerbers, BOM, CPL, STEP, STL and firmware binaries.

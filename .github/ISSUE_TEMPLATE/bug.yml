@@ -1,0 +1,14 @@
+name: Bug report
+description: A script, check or CI job in the harness does something wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "Command you ran and the output. Remove local paths and personal info." }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: What you expected }
+  - type: input
+    id: versions
+    attributes: { label: Versions, placeholder: "KiCad 9.0.x, build123d 0.13, PlatformIO 6.x, OS" }

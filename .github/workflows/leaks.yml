@@ -1,0 +1,41 @@
+name: Leak checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 3 * * 1'   # weekly full-history rescan with updated rules
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: Secrets (gitleaks, full history)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.24.2 \
+            git /repo --config /repo/.gitleaks.toml --redact --verbose --exit-code 1
+
+  personal-data:
+    name: Personal data (paths, emails, CAD/image metadata)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan tracked files
+        run: python3 scripts/check_leaks.py
+      - name: Commit author emails
+        if: github.event_name == 'pull_request'
+        run: |
+          bad=$(git log --format='%ae' "origin/${{ github.base_ref }}..HEAD" | grep -v -E '@users\.noreply\.github\.com$|^noreply@' | sort -u || true)
+          if [ -n "$bad" ]; then
+            echo "::warning::Commits in this PR expose personal email addresses: $bad. Use your GitHub noreply address (Settings > Emails > Keep my email address private)."
+          fi

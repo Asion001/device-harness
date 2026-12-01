@@ -18,3 +18,10 @@ _autosave-*
 .DS_Store
 __pycache__/
 .venv/
+
+# Secrets and local config
+.env
+.env.*
+*.pem
+*.key
+firmware/include/secrets.h
