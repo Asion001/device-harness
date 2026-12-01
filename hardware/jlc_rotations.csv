@@ -1,0 +1,12 @@
+# Rotation corrections between KiCad footprints and JLCPCB's placement library.
+# footprint_regex is matched against the KiCad footprint name. Add a row when
+# the JLCPCB placement preview shows a part rotated or offset.
+footprint_regex,rotation,dx,dy
+^SOT-23,180,0,0
+^SOT-223,180,0,0
+^SOT-89,180,0,0
+^SOIC-,270,0,0
+^TSSOP-,270,0,0
+^QFN-,270,0,0
+^LQFP-,270,0,0
+^USB_C_Receptacle,180,0,0

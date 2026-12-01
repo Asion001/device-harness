@@ -23,6 +23,12 @@ repos:
         entry: python3 scripts/check_leaks.py
         language: system
         pass_filenames: true
+      - id: check-parts
+        name: every part has LCSC number and datasheet
+        entry: python3 scripts/check_parts.py
+        language: system
+        pass_filenames: false
+        files: '\.kicad_sch$'
       - id: check-pins
         name: firmware pins match schematic
         entry: python3 scripts/check_pins.py

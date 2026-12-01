@@ -29,6 +29,8 @@ jobs:
         run: ./scripts/erc.sh
       - name: DRC
         run: ./scripts/drc.sh
+      - name: Real, buyable parts (LCSC number, datasheet, stock)
+        run: python3 scripts/check_parts.py --online --report output/parts.md
       - name: Firmware pins match schematic
         run: python3 scripts/check_pins.py
       - name: Mechanical params match PCB

@@ -9,7 +9,7 @@ clean: ; rm -rf output/* && touch output/.gitkeep
 mech: ; python3 mechanical/enclosure.py
 fw-test: ; cd firmware && pio test -e native
 fw: ; cd firmware && pio run
-all: leaks check mech fw-test fw
+all: leaks parts check mech fw-test fw
 	python3 scripts/check_pins.py
 	python3 scripts/check_mech.py
 
@@ -17,3 +17,7 @@ all: leaks check mech fw-test fw
 leaks:
 	python3 scripts/check_leaks.py
 	gitleaks git . --config .gitleaks.toml --redact || docker run --rm -v "$$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.24.2 git /repo --config /repo/.gitleaks.toml --redact
+
+.PHONY: parts datasheets
+parts: ; python3 scripts/check_parts.py --online --report docs/parts.md
+datasheets: ; python3 scripts/fetch_datasheets.py

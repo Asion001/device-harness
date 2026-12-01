@@ -27,6 +27,6 @@ What the device does, in one paragraph.
 - Update method:
 
 ## Manufacturing
-- Fab and assembly house:
+- Fab and assembly house: JLCPCB (PCBA, parts from LCSC) unless stated otherwise
 - Layer count, finish, quantity:
 - Budget per unit:
