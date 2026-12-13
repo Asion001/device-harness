@@ -10,9 +10,12 @@ sim: ; python3 scripts/sim.py
 mech: ; python3 mechanical/enclosure.py
 fw-test: ; cd firmware && pio test -e native
 fw: ; cd firmware && pio run
-all: leaks parts check sim mech fw-test fw
+all: conflicts leaks parts check sim mech fw-test fw
 	python3 scripts/check_pins.py
 	python3 scripts/check_mech.py
+
+.PHONY: conflicts
+conflicts: ; python3 scripts/check_conflicts.py
 
 .PHONY: leaks
 leaks:
