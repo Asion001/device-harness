@@ -14,6 +14,7 @@ and MCU firmware (PlatformIO). It is a template: one repo per device.
 | `mechanical/params.py` | All mechanical dimensions. Board size and holes must match the PCB. |
 | `mechanical/enclosure.py` | Parametric base + lid. Edit to add features. |
 | `firmware/` | PlatformIO. Logic in `lib/app` (host-testable), HAL glue in `src/`, pins in `include/board.h`. |
+| `sim/` | ngspice testbenches with datasheet limits (`*@assert`), run by `make sim`. |
 | `scripts/` | All checks and exports. CI calls these same scripts. |
 | `output/` | Generated. Never commit. |
 
@@ -21,7 +22,7 @@ and MCU firmware (PlatformIO). It is a template: one repo per device.
 1. Fill `docs/requirements.md` with the user. Ask about anything that changes the design.
 2. Pick parts from the JLCPCB/LCSC catalogue (see "Parts" below), fetch and read their datasheets, and record each choice in `docs/decisions.md`.
 3. Schematic: fill `LCSC`, `MPN`, `Datasheet` on every symbol. edit `hardware/board.kicad_sch`. Use net labels for every MCU pin and mirror them in `firmware/include/board.h` as `PIN_<NET>`.
-4. Run `make erc` until clean.
+4. Run `make erc` until clean. Write `sim/` testbenches for threshold networks and connector hot-plug, with limits from datasheets, and run `make sim` (see `docs/research/simulation.md`).
 5. Layout: board outline on `Edge.Cuts`, mounting holes as `MountingHole*` footprints. Then set `mechanical/params.py` to match.
 6. Run `make drc` until clean, then `make export` to get Gerbers, BOM, CPL, STEP and renders.
 7. Enclosure: adjust `params.py` (`COMPONENT_H`, `CUTOUTS` for connectors), run `make mech`. With `output/board.step` present it writes `output/mech/assembly.step` and fails on collisions.
@@ -57,6 +58,7 @@ Every board is meant to be ordered from JLCPCB with assembly (PCBA), parts from 
 - KiCad 9 `kicad-cli` (scripts fall back to the `kicad/kicad:9.0` Docker image).
 - Python 3.12 with `pip install -r mechanical/requirements.txt`.
 - `pip install platformio`.
+- ngspice (`apt install ngspice`) for `make sim`.
 
 ## Rules
 - This repo is public. Before every commit run `python3 scripts/check_leaks.py` (and gitleaks if available). Never commit local paths, personal emails, credentials, or images with EXIF. Firmware secrets go in `firmware/include/secrets.h` (git-ignored), copied from `secrets.example.h`.

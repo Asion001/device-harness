@@ -69,6 +69,20 @@ jobs:
           name: mechanical
           path: output/mech/
 
+  simulation:
+    name: Simulation (ngspice testbenches)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ngspice >/dev/null
+      - run: python3 scripts/sim.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: simulation
+          path: output/sim/
+          if-no-files-found: ignore
+
   firmware:
     name: Firmware (unit tests, build)
     runs-on: ubuntu-latest
