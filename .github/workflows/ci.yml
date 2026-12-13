@@ -38,7 +38,7 @@ jobs:
       - name: Export fabrication outputs
         if: always()
         run: ./scripts/export.sh
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: hardware
@@ -64,7 +64,7 @@ jobs:
           name: hardware
           path: output/
       - run: python mechanical/enclosure.py
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: mechanical
           path: output/mech/
@@ -89,7 +89,7 @@ jobs:
         run: pio test -e native
       - name: Build all default targets
         run: pio run
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: firmware
           path: |
