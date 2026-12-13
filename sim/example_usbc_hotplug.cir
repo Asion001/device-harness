@@ -1,0 +1,47 @@
+* Example testbench: USB-C input hot-plug ringing.
+* Run with `make sim`. Replace or delete it once the device has its own testbenches.
+*
+* Plugging a live cable into a board is a step into a series RLC: the cable's inductance
+* and the board's low-ESR ceramic input capacitor ring, and the peak can reach close to
+* twice the source voltage (TI SLUAAL8, "Input Voltage Spike and Ringing Suppression").
+* Compare the peak with the absolute maximum rating of the first IC on VBUS.
+*
+* Model: ideal source -> cable (R, L) -> input MLCC (C, ESR) [-> optional R-C damping leg].
+* Cable values are assumptions for a ~1 m USB-C cable (VBUS + GND loop); sweep them.
+* A USB PD source must start at 5 V (vSafe5V) and only raise the voltage after negotiation,
+* slowly, so the 5 V case is the normal one. The 20 V case is a non-compliant or bench
+* supply plugged in live.
+
+.param vsrc=5 lcab=1u rcab=0.1 cin=10u esr=5m rd=1e6 cd=1p
+
+V1 src 0 PWL(0 0 1u 0 1.05u {vsrc})
+Rcab src a {rcab}
+Lcab a vbus {lcab}
+Cin vbus c {cin}
+Resr c 0 {esr}
+* damping leg (off by default: 1 Mohm + 1 pF)
+Rd vbus d {rd}
+Cd d 0 {cd}
+
+.tran 5n 60u
+
+.control
+run
+meas tran vpeak_5v MAX v(vbus)
+alterparam vsrc=20
+reset
+run
+meas tran vpeak_20v MAX v(vbus)
+* add a 47 uF bulk capacitor with 0.5 ohm series resistance as damping
+alterparam rd=0.5
+alterparam cd=47u
+reset
+run
+meas tran vpeak_20v_damped MAX v(vbus)
+.endc
+
+* Limits: the input IC's absolute maximum VBUS rating (example: 22 V).
+*@assert vpeak_5v < 22
+*@report vpeak_20v
+*@report vpeak_20v_damped
+.end
