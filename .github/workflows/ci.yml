@@ -25,6 +25,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: apt-get update -qq && apt-get install -y -qq zip python3 >/dev/null
+      - name: Cache KiCad 3D models (scripts/fetch_3dmodels.py)
+        uses: actions/cache@v6
+        with:
+          path: .cache/kicad-3dmodels
+          key: kicad3d-${{ hashFiles('hardware/*.kicad_pcb') }}
+          restore-keys: kicad3d-
       - name: ERC
         run: ./scripts/erc.sh
       - name: DRC
@@ -109,6 +115,64 @@ jobs:
           path: |
             firmware/.pio/build/*/firmware.*
           if-no-files-found: ignore
+
+  preview:
+    name: Project preview (3D, layers, schematic, parts)
+    needs: [hardware, mechanical]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: hardware
+          path: output/
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: mechanical
+          path: output/mech/
+      - name: Build one-page preview
+        run: |
+          python3 scripts/preview.py
+          cp output/preview/index.html "output/preview/${{ github.event.repository.name }}-preview.html"
+      # Not zipped: the artifact link opens the page itself.
+      - id: upload
+        uses: actions/upload-artifact@v7
+        with:
+          path: output/preview/${{ github.event.repository.name }}-preview.html
+          archive: false
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: output/preview/
+          name: github-pages
+      - name: Job summary
+        run: |
+          {
+            echo "### Project preview"
+            echo "[Open the preview](${{ steps.upload.outputs.artifact-url }}): 3D models, board layers, schematic, parts and cost."
+            echo
+            echo "Pushes to main on a public repo also publish it to GitHub Pages (Settings > Pages > Source: GitHub Actions)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  pages:
+    name: Publish preview to GitHub Pages
+    # Public repos only: a Pages site is public even when the repo is private. Set the repo
+    # variable PREVIEW_PAGES=true to publish from a private repo anyway (paid plans).
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && (!github.event.repository.private || vars.PREVIEW_PAGES == 'true')
+    needs: preview
+    runs-on: ubuntu-latest
+    continue-on-error: true   # Pages not enabled yet must not fail CI
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
 
   release:
     name: Attach outputs to release
