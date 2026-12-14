@@ -29,3 +29,6 @@ firmware/include/secrets.h
 # Datasheets are linked from the schematic, not redistributed
 docs/datasheets/*
 !docs/datasheets/.gitkeep
+
+# Downloaded KiCad 3D models (scripts/fetch_3dmodels.py)
+.cache/

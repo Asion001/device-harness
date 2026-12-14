@@ -27,7 +27,8 @@ and MCU firmware (PlatformIO). It is a template: one repo per device.
 6. Run `make drc` until clean, then `make export` to get Gerbers, BOM, CPL, STEP and renders.
 7. Enclosure: adjust `params.py` (`COMPONENT_H`, `CUTOUTS` for connectors), run `make mech`. With `output/board.step` present it writes `output/mech/assembly.step` and fails on collisions.
 8. Firmware: uncomment the target env in `platformio.ini` and add it to `default_envs`. Put logic in `lib/app` with tests in `test/`. Run `make fw-test fw`.
-9. `make all` must pass before any PR. CI runs the same checks.
+9. `make preview` builds `output/preview/index.html` (3D, layers, schematic, parts and cost). Screenshot it for the user after design changes; CI attaches it to every run.
+10. `make all` must pass before any PR. CI runs the same checks.
 
 ## Parts: real datasheets, buyable parts only
 Every board is meant to be ordered from JLCPCB with assembly (PCBA), parts from LCSC.

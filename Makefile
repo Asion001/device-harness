@@ -5,9 +5,10 @@ drc: ; ./scripts/drc.sh
 export: ; ./scripts/export.sh
 clean: ; rm -rf output/* && touch output/.gitkeep
 
-.PHONY: mech fw fw-test sim all
+.PHONY: mech fw fw-test sim all preview
 sim: ; python3 scripts/sim.py
 mech: ; python3 mechanical/enclosure.py
+preview: ; python3 scripts/preview.py
 fw-test: ; cd firmware && pio test -e native
 fw: ; cd firmware && pio run
 all: conflicts leaks parts check sim mech fw-test fw

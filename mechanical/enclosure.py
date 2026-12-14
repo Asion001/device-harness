@@ -1,6 +1,7 @@
 """Parametric two-part enclosure (base + lid) driven by params.py.
 
 Run:  python mechanical/enclosure.py   -> output/mech/{base,lid}.stl/.step
+                                        output/mech/assembly.glb (coloured, for scripts/preview.py)
 If output/<project>.step exists (from scripts/export.sh), also writes an
 assembly STEP with the PCB placed inside, and fails if they collide.
 """
@@ -9,7 +10,7 @@ import sys
 
 from build123d import (
     Align, Box, Cylinder, Location, Locations, RectangleRounded, Compound,
-    BuildPart, BuildSketch, Mode, extrude, export_stl, export_step, import_step,
+    BuildPart, BuildSketch, Color, Mode, extrude, export_gltf, export_stl, export_step, import_step,
 )
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -90,3 +91,20 @@ if pcb_steps:
     if clash > 1e-3:
         sys.exit(f"FIT CHECK FAILED: PCB intersects enclosure by {clash:.2f} mm^3")
     print(f"fit check OK against {pcb_steps[0].name}")
+else:
+    pcb = None
+
+
+# Coloured GLB for the web preview (scripts/preview.py). Each labelled child becomes a part
+# the viewer can hide or explode; add your own parts here with a label and colour.
+def labelled(shape, label, rgb):
+    shape.label, shape.color = label, Color(*rgb)
+    return shape
+
+
+preview = [labelled(base.part, "base", (0.36, 0.40, 0.48)), labelled(lid_part, "lid", (0.55, 0.58, 0.64))]
+if pcb is not None:
+    pcb.label = "pcb"   # keeps the colours KiCad wrote into the STEP
+    preview.append(pcb)
+export_gltf(Compound(children=preview, label="assembly"), str(OUT / "assembly.glb"), binary=True,
+            linear_deflection=0.05, angular_deflection=0.3)

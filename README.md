@@ -31,7 +31,17 @@ make all      # ERC, DRC, exports, enclosure, firmware tests and build
 | `make export` | Fab files into `output/fab/`, including JLCPCB BOM and CPL |
 | `make sim` | Run ngspice testbenches in `sim/` and check their limits |
 | `make mech` | Enclosure STL/STEP into `output/mech/` |
+| `make preview` | One-page project preview in `output/preview/index.html`: interactive 3D (board with parts, enclosure, explode), layer-by-layer board, schematic, parts and cost. Run after `make export mech` |
 | `make fw-test` / `make fw` | Firmware unit tests on host / build for targets |
+
+## Preview in CI
+
+Every CI run builds the preview page and attaches it, unzipped, as `<repo>-preview.html`: the link in the run's summary opens it directly.
+On a public repo, pushes to `main` also publish it to GitHub Pages; turn that on once in Settings > Pages > Source: **GitHub Actions**.
+A Pages site is public even for a private repo, so private repos skip it unless you set the repository variable `PREVIEW_PAGES=true`.
+
+KiCad's CI image has no 3D part library, so `scripts/export.sh` downloads just the STEP models the board uses
+(`scripts/fetch_3dmodels.py`, cached in `.cache/`). Footprints whose model is missing from KiCad's library show without a body.
 
 ## License
 
