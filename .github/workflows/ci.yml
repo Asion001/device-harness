@@ -23,7 +23,7 @@ jobs:
     env:
       HOME: /tmp
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - run: apt-get update -qq && apt-get install -y -qq zip python3 >/dev/null
       - name: Cache KiCad 3D models (scripts/fetch_3dmodels.py)
         uses: actions/cache@v6
@@ -56,7 +56,7 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
@@ -79,7 +79,7 @@ jobs:
     name: Simulation (ngspice testbenches)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ngspice >/dev/null
       - run: python3 scripts/sim.py
       - uses: actions/upload-artifact@v7
@@ -96,7 +96,7 @@ jobs:
       run:
         working-directory: firmware
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
