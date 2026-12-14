@@ -22,8 +22,16 @@ kicad_cli sch export bom \
   -o "$FAB/$PROJECT-jlc-bom.csv" "$SCH"
 python3 "$ROOT/scripts/jlc_cpl.py" "$FAB/$PROJECT-pos.csv" "$FAB/$PROJECT-jlc-cpl.csv"
 kicad_cli pcb export step --subst-models --force -o "$OUT/$PROJECT.step" "$PCB" || echo "STEP export skipped (no outline or models yet)"
+# Quick-look images (CI uploads them with the rest of output/)
+mkdir -p "$OUT/images"
+kicad_cli sch export svg -o "$OUT/images/" "$SCH" || true
 kicad_cli pcb render --side top --quality basic -w 1600 -h 1200 -o "$OUT/$PROJECT-top.png" "$PCB" || true
 kicad_cli pcb render --side bottom --quality basic -w 1600 -h 1200 -o "$OUT/$PROJECT-bottom.png" "$PCB" || true
+kicad_cli pcb render --side top --quality basic --rotate '-45,0,30' --zoom 0.9 -w 1600 -h 1200 -o "$OUT/$PROJECT-3d.png" "$PCB" || true
+for side in F B; do
+  kicad_cli pcb export svg --mode-single --fit-page-to-board --exclude-drawing-sheet \
+    --layers "$side.Cu,$side.Silkscreen,$side.Fab,Edge.Cuts" -o "$OUT/images/$PROJECT-$side-copper.svg" "$PCB" || true
+done
 
 (cd "$FAB/gerbers" && zip -qr "../$PROJECT-gerbers.zip" .)
 echo "Outputs in $OUT"

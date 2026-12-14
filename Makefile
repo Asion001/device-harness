@@ -23,5 +23,5 @@ leaks:
 	gitleaks git . --config .gitleaks.toml --redact || docker run --rm -v "$$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.24.2 git /repo --config /repo/.gitleaks.toml --redact
 
 .PHONY: parts datasheets
-parts: ; python3 scripts/check_parts.py --online --report docs/parts.md
+parts: ; python3 scripts/check_parts.py --online --report docs/parts.md --images docs/parts
 datasheets: ; python3 scripts/fetch_datasheets.py
