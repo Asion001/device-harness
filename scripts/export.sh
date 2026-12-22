@@ -16,11 +16,12 @@ kicad_cli pcb export pos --format csv --units mm --side both --exclude-dnp -o "$
 
 # JLCPCB assembly files: BOM (Comment, Designator, Footprint, LCSC Part #) and CPL.
 kicad_cli sch export bom \
-  --fields 'Value,Reference,Footprint,LCSC' \
-  --labels 'Comment,Designator,Footprint,LCSC Part #' \
+  --fields 'Value,Reference,Footprint,LCSC,MPN' \
+  --labels 'Comment,Designator,Footprint,LCSC Part #,MPN' \
   --group-by 'LCSC,Value,Footprint' --ref-range-delimiter '' --exclude-dnp \
   -o "$FAB/$PROJECT-jlc-bom.csv" "$SCH"
-python3 "$ROOT/scripts/jlc_cpl.py" "$FAB/$PROJECT-pos.csv" "$FAB/$PROJECT-jlc-cpl.csv"
+python3 "$ROOT/scripts/jlc_bom.py" "$FAB/$PROJECT-jlc-bom.csv"
+python3 "$ROOT/scripts/jlc_cpl.py" "$FAB/$PROJECT-pos.csv" "$FAB/$PROJECT-jlc-cpl.csv" "$FAB/$PROJECT-jlc-bom.csv"
 # Library 3D models: the KiCad image has none, so fetch just the ones this board uses (cached).
 MODELS3D="$(python3 "$ROOT/scripts/fetch_3dmodels.py" "$PCB" || true)"
 M3D=(); [ -n "$MODELS3D" ] && M3D=(-D "KICAD9_3DMODEL_DIR=$MODELS3D")
