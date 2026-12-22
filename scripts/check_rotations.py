@@ -11,8 +11,8 @@ pads on the board: the CPL rotation must be the best of the four, and the pad ce
 hardware/jlc_footprints.json holds pad numbers and centres in mm (x right, y down) from the
 JLCEDA/EasyEDA Official Library (https://lceda.cn/, https://easyeda.com). EasyEDA blocks fast
 clients, so --fetch is slow on purpose and stops when it is refused: run it again later.
-Diodes and LEDs are stored with KiCad's numbers (1 = cathode, 2 = anode), taken from the pin names of
-the EasyEDA symbol, because EasyEDA often numbers them the other way.
+Diodes and LEDs (1 = cathode, 2 = anode) and polarized capacitors (1 = plus) are stored with KiCad's
+numbers, taken from the pin names of the EasyEDA symbol, because EasyEDA often numbers them the other way.
 """
 import argparse, csv, html, json, math, re, sys, time, urllib.request
 from pathlib import Path
@@ -21,8 +21,9 @@ from kicad_sexp import parse, child  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "hardware" / "jlc_footprints.json"
-# Parts that fit either way round: resistors, capacitors, inductors, fuses, round standoffs.
-SYMMETRIC = re.compile(r"^(R|C|L|F|H)\d+$")
+# Parts that fit either way round: resistors, inductors, fuses, round standoffs, and capacitors in KiCad's
+# non-polarized C_ footprints. Any other capacitor (CP_ or a custom footprint) is checked.
+SYMMETRIC = re.compile(r"^((R|L|F|H)\d+ .*|C\d+ ([^:]*:)?C_.*)$")
 MAX_OFFSET = 0.15   # mm between the centres of the pad groups
 MAX_PAD = 0.45      # mm for a single pad after that (JLCPCB's pads are often longer)
 
@@ -38,7 +39,8 @@ def fetch(code):
         if s.startswith("P~"):
             part = s.split("^^")
             names[part[4].split("~")[4]] = part[3].split("~")[4]
-    renumber = {n: {"K": "1", "A": "2"}[v] for n, v in names.items()} if set(names.values()) == {"A", "K"} else {}
+    polar = next((p for p in ({"K": "1", "A": "2"}, {"+": "1", "-": "2"}) if set(names.values()) == set(p)), None)
+    renumber = {n: polar[v] for n, v in names.items()} if polar else {}
     pads = []
     for s in fp["shape"]:
         f = s.split("~")
@@ -101,14 +103,15 @@ def main():
     ap.add_argument("--fab", type=Path, default=ROOT / "output" / "fab")
     ap.add_argument("--fetch", action="store_true")
     args = ap.parse_args()
-    bom = {}
+    bom, footprint = {}, {}
     with (args.fab / "board-jlc-bom.csv").open() as f:
         for r in csv.DictReader(f):
             bom.update(dict.fromkeys(r["Designator"].split(","), r["LCSC Part #"]))
+            footprint.update(dict.fromkeys(r["Designator"].split(","), r["Footprint"]))
     with (args.fab / "board-jlc-cpl.csv").open() as f:
         cpl = {r["Designator"]: r for r in csv.DictReader(f)}
     data = json.loads(DATA.read_text()) if DATA.exists() else {}
-    refs = [r for r in bom if not SYMMETRIC.match(r)]
+    refs = [r for r in bom if not SYMMETRIC.match(f"{r} {footprint[r]}")]
     if args.fetch:
         for code in sorted({bom[r] for r in refs} - set(data)):
             data[code] = fetch(code)
