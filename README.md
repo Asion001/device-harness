@@ -26,7 +26,7 @@ make all      # ERC, DRC, exports, enclosure, firmware tests and build
 | Command | Does |
 |---|---|
 | `make erc` / `make drc` | Schematic / layout checks |
-| `make parts` | Check every part is real and in stock at JLCPCB/LCSC, write `docs/parts.md` with prices and photos |
+| `make parts` | Check every part is real and in stock at JLCPCB (its assembly stock, not the LCSC shop), write `docs/parts.md` with prices and photos |
 | `make datasheets` | Download all linked datasheets to `docs/datasheets/` |
 | `make export` | Fab files into `output/fab/`, including JLCPCB BOM and CPL |
 | `make sim` | Run ngspice testbenches in `sim/` and check their limits |
