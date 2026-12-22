@@ -1,7 +1,9 @@
-# Rotation corrections between KiCad footprints and JLCPCB's placement library.
-# footprint_regex is matched against the KiCad footprint name. Add a row when
-# the JLCPCB placement preview shows a part rotated or offset.
-footprint_regex,rotation,dx,dy
+# Corrections between KiCad footprints and JLCPCB's placement library, used by scripts/jlc_cpl.py.
+# match: an LCSC part number (wins), or a regex for the KiCad footprint name (first hit).
+# rotation: degrees to add. dx, dy: mm to move the centre along the footprint's own KiCad axes (y down).
+# Checked against JLCPCB's own footprints by scripts/check_rotations.py (CI). Parts with the same package
+# name can need different corrections: add part rows for those.
+match,rotation,dx,dy
 ^SOT-23,180,0,0
 ^SOT-223,180,0,0
 ^SOT-89,180,0,0
@@ -9,4 +11,3 @@ footprint_regex,rotation,dx,dy
 ^TSSOP-,270,0,0
 ^QFN-,270,0,0
 ^LQFP-,270,0,0
-^USB_C_Receptacle,180,0,0

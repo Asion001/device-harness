@@ -44,6 +44,8 @@ jobs:
       - name: Export fabrication outputs
         if: always()
         run: ./scripts/export.sh
+      - name: Placement file matches JLCPCB's footprints
+        run: python3 scripts/check_rotations.py
       - uses: actions/upload-artifact@v7
         if: always()
         with:

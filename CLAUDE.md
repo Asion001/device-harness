@@ -45,7 +45,8 @@ Every board is meant to be ordered from JLCPCB with assembly (PCBA), parts from 
 - Parts JLCPCB can't place (big connectors, modules you hand-solder) set `LCSC` = `none` and still
   need `MPN` + `Datasheet`.
 - Fab outputs for JLCPCB are in `output/fab/`: `*-gerbers.zip`, `*-jlc-bom.csv`, `*-jlc-cpl.csv`.
-  If the JLCPCB placement preview shows a rotated part, add a row to `hardware/jlc_rotations.csv`.
+  `scripts/check_rotations.py` (CI, after the export) compares the CPL with JLCPCB's own footprints. For a new part run it
+  with `--fetch`, and fix what it reports in `hardware/jlc_rotations.csv`.
 - Default design rules in `board.kicad_dru` fit JLCPCB's standard 2-layer process.
 
 ## Editing KiCad files as text
